@@ -96,58 +96,66 @@
     })();
   }
 
-  // ---- PID demo: an aerial parking lot; points appear one per step, then every box at once ----
-  var svg = document.getElementById("demoSvg"), phase = document.getElementById("demoPhase");
-  if (svg) {
-    var NS = "http://www.w3.org/2000/svg";
-    function el(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; }
-    // scene: grass, roads, two parking rows, a few roofs and trees
-    el("rect", { x: 0, y: 0, width: 300, height: 200, fill: "#4a5a44" });
-    el("rect", { x: 0, y: 84, width: 300, height: 34, fill: "#5d6164" });
-    el("rect", { x: 190, y: 0, width: 26, height: 200, fill: "#5d6164" });
-    for (var m = 0; m < 300; m += 18) el("rect", { x: m, y: 100, width: 9, height: 2, fill: "#d9d4c4", opacity: .7 });
-    el("rect", { x: 14, y: 16, width: 166, height: 62, fill: "#6b6f72", rx: 2 });
-    el("rect", { x: 14, y: 124, width: 166, height: 62, fill: "#6b6f72", rx: 2 });
-    el("rect", { x: 226, y: 14, width: 60, height: 54, fill: "#b9a58a", rx: 2 });
-    el("rect", { x: 232, y: 128, width: 52, height: 58, fill: "#a39c95", rx: 2 });
-    [[205, 40], [292, 100], [228, 108], [10, 104]].forEach(function (p) { el("circle", { cx: p[0], cy: p[1], r: 7, fill: "#2f4a2c" }); });
-    var colors = ["#e8e6e1", "#2b2f36", "#b23b3b", "#3a5f9e", "#c9c4b8", "#7d858f"], cars = [];
-    function lot(y0, flip) {
-      for (var i = 0; i < 11; i++) {
-        var x = 20 + i * 15;
-        el("rect", { x: x - 3, y: y0, width: 1, height: 26, fill: "#d9d4c4", opacity: .55 });
-        if ((i * 7 + y0) % 5 === 1) continue;            // a few empty bays
-        var cy = y0 + (flip ? 16 : 4), c = colors[(i * 3 + y0) % colors.length];
-        el("rect", { x: x, y: cy, width: 9, height: 15, rx: 2.5, fill: c });
-        el("rect", { x: x + 1.5, y: cy + (flip ? 8 : 3), width: 6, height: 4, rx: 1, fill: "#1d2329", opacity: .55 });
-        cars.push([x + 4.5, cy + 7.5]);
-      }
-    }
-    lot(18, false); lot(50, true); lot(126, false); lot(158, true);
-    var marks = el("g", {});
-    function run() {
-      while (marks.firstChild) marks.removeChild(marks.firstChild);
-      if (reduce) {
-        cars.forEach(function (c) { el("rect", { x: c[0] - 6.5, y: c[1] - 9.5, width: 13, height: 19, rx: 1.5, class: "bx" }, marks); el("circle", { cx: c[0], cy: c[1], r: 2.4, class: "pt" }, marks); });
-        phase.textContent = cars.length + " boxes, 1 pass"; phase.classList.add("boxes"); return;
-      }
-      phase.textContent = "pointing 0/" + cars.length; phase.classList.remove("boxes");
-      var i = 0;
-      (function point() {
-        if (i < cars.length) {
-          el("circle", { cx: cars[i][0], cy: cars[i][1], r: 2.4, class: "pt" }, marks);
-          i++; phase.textContent = "pointing " + i + "/" + cars.length;
-          setTimeout(point, 95);
-        } else {
-          setTimeout(function () {
-            cars.forEach(function (c) { marks.insertBefore(el("rect", { x: c[0] - 6.5, y: c[1] - 9.5, width: 13, height: 19, rx: 1.5, class: "bx" }, marks), marks.firstChild); });
-            phase.textContent = cars.length + " boxes, 1 pass"; phase.classList.add("boxes");
-            setTimeout(run, 3200);
-          }, 450);
+  // ---- Real videos: play only while on screen (never for reduced motion) ----
+  var vids = document.querySelectorAll("video.autovid");
+  if (reduce) vids.forEach(function (v) { v.setAttribute("controls", ""); });
+  else if ("IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { if (v.getAttribute("preload") === "none") v.setAttribute("preload", "auto"); var p = v.play(); if (p && p.catch) p.catch(function () { v.setAttribute("controls", ""); }); }
+        else v.pause();
+      });
+    }, { threshold: 0.25 });
+    vids.forEach(function (v) { vio.observe(v); });
+  }
+
+  // ---- HierGeo slideshow: real satellite patches with the captions HierGeo gives them ----
+  document.querySelectorAll(".thumb-slides").forEach(function (box) {
+    var slides = box.querySelectorAll(".slide"), k = 0;
+    if (reduce || slides.length < 2) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      slides[k].classList.remove("on"); k = (k + 1) % slides.length; slides[k].classList.add("on");
+    }, 4200);
+  });
+
+  // ---- Living background: faint contour lines that drift slowly behind the whole page ----
+  var bg = document.getElementById("bgField");
+  if (bg && bg.getContext) {
+    var bctx = bg.getContext("2d"), BW = 0, BH = 0, bt = 0, blast = 0;
+    function bsize() { var dpr = Math.min(window.devicePixelRatio || 1, 1.5); BW = innerWidth; BH = innerHeight; bg.width = BW * dpr; bg.height = BH * dpr; bctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    var BH_HILLS = [[0.12, 0.25, 0.16, 1, 1.0], [0.42, 0.7, 0.2, 0.9, 0.8], [0.78, 0.3, 0.18, 1.1, 1.2], [0.92, 0.85, 0.14, 0.7, 0.9], [0.6, 0.05, 0.12, -0.5, 1.4]];
+    function bdraw(t) {
+      bctx.clearRect(0, 0, BW, BH);
+      var hs = BH_HILLS.map(function (h) { return [h[0] + 0.06 * Math.sin(t * 0.00012 * h[4] + h[1] * 7), h[1] + 0.07 * Math.cos(t * 0.0001 * h[4] + h[0] * 5), h[2], h[3]]; });
+      var step = 16, cols = Math.ceil(BW / step) + 1, rows = Math.ceil(BH / step) + 1, g = [], asp = BH / BW;
+      for (var j = 0; j < rows; j++) { var r = []; for (var i = 0; i < cols; i++) {
+        var u = i * step / BW, v = j * step / BH, s = 0;
+        for (var q = 0; q < hs.length; q++) { var h = hs[q], dx = u - h[0], dy = (v - h[1]) * asp; s += h[3] * Math.exp(-(dx * dx + dy * dy) / (2 * h[2] * h[2])); }
+        r.push(s + 0.06 * Math.sin(u * 11 + t * 0.00015) * Math.cos(v * 8)); } g.push(r); }
+      bctx.strokeStyle = getComputedStyle(root).getPropertyValue("--contour").trim() || "#0B6A8C";
+      for (var L = 1; L <= 9; L++) {
+        var lv = -0.15 + L * 0.13;
+        bctx.globalAlpha = L % 3 === 0 ? 0.13 : 0.07; bctx.lineWidth = 1;
+        bctx.beginPath();
+        for (var y = 0; y < rows - 1; y++) for (var x = 0; x < cols - 1; x++) {
+          var a = g[y][x], b = g[y][x + 1], c = g[y + 1][x + 1], d = g[y + 1][x];
+          var k = (a > lv ? 8 : 0) | (b > lv ? 4 : 0) | (c > lv ? 2 : 0) | (d > lv ? 1 : 0);
+          if (k === 0 || k === 15) continue;
+          var X = x * step, Y = y * step;
+          var P = [[X + step * (lv - a) / (b - a), Y], [X + step, Y + step * (lv - b) / (c - b)], [X + step * (lv - d) / (c - d), Y + step], [X, Y + step * (lv - a) / (d - a)]];
+          var sg = SEG[k];
+          for (var m = 0; m < sg.length; m += 2) { bctx.moveTo(P[sg[m]][0], P[sg[m]][1]); bctx.lineTo(P[sg[m + 1]][0], P[sg[m + 1]][1]); }
         }
-      })();
+        bctx.stroke();
+      }
+      bctx.globalAlpha = 1;
     }
-    run();
+    bsize(); bdraw(0);
+    window.addEventListener("resize", function () { bsize(); bdraw(bt); });
+    if (!reduce) (function bloop(now) { if (!document.hidden && now - blast > 70) { blast = now; bt = now; bdraw(now); } requestAnimationFrame(bloop); })(0);
+    document.getElementById("themeToggle").addEventListener("click", function () { bdraw(bt); });
   }
 
   // ---- Publication filters ----

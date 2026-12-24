@@ -48,6 +48,7 @@
   </defs>
 </svg>
 
+<canvas id="bgField" class="bg-field" aria-hidden="true"></canvas>
 <a class="skip" href="#about">Skip to content</a>
 
 <header class="topbar">
@@ -114,10 +115,12 @@
           <h2 class="lead-title">Computer vision and multimodal AI, from research papers to systems people use.</h2>
           <p class="rotator">Working on <span class="rot-word" id="rotWord">visual grounding</span><span class="caret" aria-hidden="true"></span></p>
         </div>
-        <figure class="demo" aria-label="Animation of how PID works: it points to each car one at a time, then draws all boxes in one pass">
-          <div class="demo-top"><span class="demo-q">query: <b>small vehicle</b></span><span class="demo-phase" id="demoPhase">pointing</span></div>
-          <svg id="demoSvg" viewBox="0 0 300 200" role="img" aria-hidden="true"></svg>
-          <figcaption><b>PID</b>, ICLR 2027: point to each object, then decode every box in one parallel pass.</figcaption>
+        <figure class="demo">
+          <div class="demo-top"><span class="demo-q"><b>PID</b> &middot; ICLR 2027</span><span class="demo-phase boxes">real model outputs</span></div>
+          <video class="autovid" muted loop playsinline preload="metadata" poster="assets/media/pid_showcase_poster.jpg" aria-label="PID on real aerial scenes: it points at every instance, detects every instance, then grounds a referring expression">
+            <source src="assets/media/pid_showcase.mp4" type="video/mp4">
+          </video>
+          <figcaption>PID on real aerial images: it points at each instance the query names, then decodes all boxes in one parallel pass. <a href="https://mbzuai-oryx.github.io/PID/" target="_blank" rel="noopener">Full video</a></figcaption>
         </figure>
       </div>
       <div class="prose">
@@ -199,8 +202,11 @@
       <div class="pubs">
         <!-- PID -->
         <article class="pub featured" id="pub-pid" data-tags="first conf">
-          <a class="thumb" href="https://mbzuai-oryx.github.io/PID/" target="_blank" rel="noopener">
-            <img src="assets/papers/pid.jpg" alt="PID overview: direct box localization compared with parallel instance decoding">
+          <a class="thumb thumb-video" href="https://mbzuai-oryx.github.io/PID/" target="_blank" rel="noopener" aria-label="PID project page">
+            <video class="autovid" muted loop playsinline preload="none" poster="assets/media/pid_decoding_poster.jpg" aria-label="PID opens all boxes at once while LocateAnything-3B writes boxes one after another">
+              <source src="assets/media/pid_decoding.mp4" type="video/mp4">
+            </video>
+            <span class="thumb-badge">PID vs. one box at a time</span>
           </a>
           <div class="pub-body">
             <p class="venue"><span class="tag tag-accepted">ICLR 2027</span><span class="tag tag-first">First author</span></p>
@@ -222,8 +228,13 @@
 
         <!-- HierGeo -->
         <article class="pub" id="pub-hiergeo" data-tags="first preprint">
-          <a class="thumb" href="https://mbzuai-oryx.github.io/HierGeo/" target="_blank" rel="noopener">
-            <img src="assets/papers/hiergeo.jpg" alt="HierGeo overview: place-aware data and retrieval for Earth observation">
+          <a class="thumb thumb-slides" href="https://mbzuai-oryx.github.io/HierGeo/" target="_blank" rel="noopener" aria-label="HierGeo project page">
+            <figure class="slide on"><img src="assets/hiergeo/151c76ec_y4096_x1536.jpg" alt="Satellite image of a park with a roundabout in Irbid, Jordan"><figcaption>Park with roundabout and intersection &middot; <b>Irbid, Jordan</b></figcaption></figure>
+            <figure class="slide"><img src="assets/hiergeo/54950a04_y5120_x512.jpg" alt="Satellite image of a commercial area with a multi-lane overpass in Portland, United States"><figcaption>Commercial with multi-lane overpass &middot; <b>Portland, United States</b></figcaption></figure>
+            <figure class="slide"><img src="assets/hiergeo/9662c60c_y1024_x4093.jpg" alt="Satellite image of an urban area with a horizontal road in Santiago, Chile"><figcaption>Urban with horizontal road &middot; <b>Santiago, Chile</b></figcaption></figure>
+            <figure class="slide"><img src="assets/hiergeo/93f1e814_y3584_x1024.jpg" alt="Satellite image of a commercial building in Santa Cruz de la Sierra, Bolivia"><figcaption>Commercial building &middot; <b>Santa Cruz de la Sierra, Bolivia</b></figcaption></figure>
+            <figure class="slide"><img src="assets/hiergeo/30da3a64_y3072_x512.jpg" alt="Satellite image with a water tower and urban area in Chiang Mai, Thailand"><figcaption>Water tower and urban area &middot; <b>Chiang Mai, Thailand</b></figcaption></figure>
+            <span class="thumb-badge">HierGeo-Train captions name the city and country</span>
           </a>
           <div class="pub-body">
             <p class="venue"><span class="tag tag-preprint">arXiv 2026</span><span class="tag tag-first">First author</span></p>
@@ -440,7 +451,7 @@
     </section>
 
     <footer class="footer">
-      <p>&copy; <span id="year">2026</span> Shubham Patle &middot; Last updated December 2026</p>
+      <p>&copy; <span id="year">2026</span> Shubham Patle &middot; Last updated December 2026 &middot; Satellite imagery &copy; respective providers (HierGeo samples via Core-Five)</p>
       <p><a href="#top">Back to top</a></p>
     </footer>
   </main>
